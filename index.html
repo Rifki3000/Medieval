@@ -1,0 +1,2318 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Astravian Chronicles: Heart of the Kingdom</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+ </head>
+ <body class="h-full">
+  <audio id="game-music" loop style="display: none;"></audio>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&amp;family=Crimson+Text:ital,wght@0,400;0,600;1,400&amp;family=MedievalSharp&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-bg: #1a1410;
+      --secondary-surface: #2d251e;
+      --text-color: #e8dcc8;
+      --accent-gold: #c9a227;
+      --accent-crimson: #8b2942;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Crimson Text', serif;
+      background: var(--primary-bg);
+      color: var(--text-color);
+    }
+    
+    .game-container {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .title-font {
+      font-family: 'Cinzel', serif;
+    }
+    
+    .medieval-font {
+      font-family: 'MedievalSharp', cursive;
+    }
+    
+    /* Book page transition */
+    @keyframes pageFlip {
+      0% { transform: rotateY(0deg); opacity: 1; }
+      50% { transform: rotateY(-90deg); opacity: 0.5; }
+      100% { transform: rotateY(0deg); opacity: 1; }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(201, 162, 39, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(201, 162, 39, 0.6); }
+    }
+    
+    @keyframes floatParticle {
+      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+      50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
+    }
+    
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    @keyframes textReveal {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .page-transition {
+      animation: pageFlip 0.8s ease-in-out;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+    
+    .glow-effect {
+      animation: glowPulse 2s ease-in-out infinite;
+    }
+    
+    .romantic-glow {
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+    
+    /* Character expressions */
+    .character-sprite {
+      transition: all 0.5s ease;
+      filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+    }
+    
+    .character-sprite.happy {
+      filter: drop-shadow(0 10px 30px rgba(201, 162, 39, 0.3)) brightness(1.1);
+    }
+    
+    .character-sprite.sad {
+      filter: drop-shadow(0 10px 30px rgba(0,0,0,0.7)) brightness(0.8) saturate(0.7);
+    }
+    
+    .character-sprite.angry {
+      filter: drop-shadow(0 10px 30px rgba(139, 41, 66, 0.5)) brightness(1.05) saturate(1.2);
+    }
+    
+    .character-sprite.shy {
+      filter: drop-shadow(0 10px 30px rgba(255, 182, 193, 0.3)) brightness(1.05);
+    }
+    
+    /* Decorative borders */
+    .ornate-border {
+      border: 3px solid var(--accent-gold);
+      position: relative;
+    }
+    
+    .ornate-border::before,
+    .ornate-border::after {
+      content: '❧';
+      position: absolute;
+      color: var(--accent-gold);
+      font-size: 24px;
+    }
+    
+    .ornate-border::before {
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    
+    .ornate-border::after {
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%) rotate(180deg);
+    }
+    
+    /* Dialog box styling */
+    .dialog-box {
+      background: linear-gradient(135deg, rgba(45, 37, 30, 0.95) 0%, rgba(26, 20, 16, 0.98) 100%);
+      border: 2px solid var(--accent-gold);
+      border-radius: 8px;
+      position: relative;
+    }
+    
+    .dialog-box::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      right: -5px;
+      bottom: -5px;
+      border: 1px solid rgba(201, 162, 39, 0.3);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+    
+    /* Choice buttons */
+    .choice-btn {
+      background: linear-gradient(135deg, var(--secondary-surface) 0%, var(--primary-bg) 100%);
+      border: 2px solid var(--accent-gold);
+      color: var(--text-color);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .choice-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .choice-btn:hover::before {
+      left: 100%;
+    }
+    
+    .choice-btn:hover {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #a8851f 100%);
+      color: var(--primary-bg);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(201, 162, 39, 0.4);
+    }
+    
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: var(--primary-bg);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-gold);
+      border-radius: 4px;
+    }
+    
+    /* Night effect overlay */
+    .night-overlay {
+      background: linear-gradient(180deg, 
+        rgba(10, 10, 30, 0.4) 0%, 
+        rgba(20, 15, 40, 0.3) 50%,
+        rgba(10, 10, 30, 0.4) 100%);
+      pointer-events: none;
+    }
+    
+    /* Romantic particles */
+    .particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: radial-gradient(circle, var(--accent-gold), transparent);
+      border-radius: 50%;
+      animation: floatParticle 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+    
+    /* Scene backgrounds */
+    .bg-throne-room {
+      background: linear-gradient(180deg, #1a1410 0%, #2d251e 50%, #1a1410 100%),
+                  url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30z' fill='%23c9a227' fill-opacity='0.05'/%3E%3C/svg%3E");
+    }
+    
+    .bg-garden {
+      background: linear-gradient(180deg, #0d1a0d 0%, #1a2d1a 50%, #0d1a0d 100%);
+    }
+    
+    .bg-battlefield {
+      background: linear-gradient(180deg, #1a1010 0%, #2d1a1a 50%, #1a1010 100%);
+    }
+    
+    .bg-moonlight {
+      background: linear-gradient(180deg, #0a0a1e 0%, #141428 50%, #0a0a1e 100%);
+    }
+    
+    /* Typing effect */
+    .typing-text {
+      overflow: hidden;
+      border-right: 2px solid var(--accent-gold);
+      white-space: nowrap;
+      animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+    }
+    
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    
+    @keyframes blink-caret {
+      from, to { border-color: transparent; }
+      50% { border-color: var(--accent-gold); }
+    }
+    
+    /* Save/Load menu */
+    .menu-overlay {
+      backdrop-filter: blur(10px);
+      background: rgba(26, 20, 16, 0.9);
+    }
+    
+    .save-slot {
+      background: var(--secondary-surface);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+    
+    .save-slot:hover {
+      border-color: var(--accent-gold);
+      transform: scale(1.02);
+    }
+    
+    .save-slot.active {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 15px rgba(201, 162, 39, 0.3);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <div id="app" class="game-container"><!-- Loading Screen -->
+   <div id="loading-screen" class="absolute inset-0 flex items-center justify-center bg-primary-bg z-50" style="background: var(--primary-bg);">
+    <div class="text-center">
+     <div class="w-16 h-16 border-4 border-t-transparent rounded-full animate-spin mx-auto mb-4" style="border-color: var(--accent-gold); border-top-color: transparent;"></div>
+     <p class="title-font text-xl" style="color: var(--accent-gold);">Memuat Kisah...</p>
+    </div>
+   </div><!-- Title Screen -->
+   <div id="title-screen" class="absolute inset-0 flex flex-col items-center justify-center hidden" style="background: linear-gradient(180deg, #0a0808 0%, #1a1410 30%, #2d251e 50%, #1a1410 70%, #0a0808 100%);"><!-- Decorative elements -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+     <div class="absolute top-10 left-10 text-6xl opacity-20" style="color: var(--accent-gold);">
+      👑
+     </div>
+     <div class="absolute top-20 right-20 text-4xl opacity-15" style="color: var(--accent-gold);">
+      ⚔️
+     </div>
+     <div class="absolute bottom-20 left-20 text-4xl opacity-15" style="color: var(--accent-gold);">
+      🛡️
+     </div>
+     <div class="absolute bottom-10 right-10 text-6xl opacity-20" style="color: var(--accent-gold);">
+      🏰
+     </div>
+    </div><!-- Main title -->
+    <div class="text-center z-10 fade-in">
+     <div class="mb-4"><span class="text-6xl">👑</span>
+     </div>
+     <h1 id="main-title" class="title-font text-4xl md:text-6xl font-bold mb-2 tracking-wider" style="color: var(--accent-gold); text-shadow: 0 0 30px rgba(201, 162, 39, 0.5);">The Astravian Chronicles</h1>
+     <p id="main-subtitle" class="medieval-font text-xl md:text-2xl mb-8 italic" style="color: var(--text-color);">Heart of the Kingdom</p>
+     <div class="w-64 h-1 mx-auto mb-8 rounded" style="background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);"></div><!-- Menu buttons -->
+     <div class="space-y-4"><button id="btn-new-game" class="choice-btn w-64 py-4 px-8 rounded-lg title-font text-lg tracking-wide"> ⚔️ Kisah Baru </button> <button id="btn-continue" class="choice-btn w-64 py-4 px-8 rounded-lg title-font text-lg tracking-wide"> 📜 Lanjutkan </button> <button id="btn-load" class="choice-btn w-64 py-4 px-8 rounded-lg title-font text-lg tracking-wide"> 📚 Muat Simpanan </button>
+     </div>
+     <p class="mt-12 text-sm opacity-60" style="color: var(--text-color);">Klik untuk memulai petualangan Anda...</p>
+    </div><!-- Version info -->
+    <div class="absolute bottom-4 right-4 text-xs opacity-40" style="color: var(--text-color);">
+     v1.0 | Visual Novel
+    </div>
+   </div><!-- Game Screen -->
+   <div id="game-screen" class="absolute inset-0 hidden"><!-- Background Layer -->
+    <div id="scene-bg" class="absolute inset-0 transition-all duration-1000 bg-throne-room"></div><!-- Night/Day Overlay -->
+    <div id="time-overlay" class="absolute inset-0 transition-opacity duration-1000 opacity-0 night-overlay"></div><!-- Particle Effects Container -->
+    <div id="particles" class="absolute inset-0 pointer-events-none overflow-hidden"></div><!-- Character Layer -->
+    <div id="character-layer" class="absolute inset-0 flex items-end justify-center pb-48 pointer-events-none">
+     <div id="character-left" class="absolute left-10 bottom-48 transition-all duration-500 transform scale-100 opacity-0">
+      <div class="character-sprite text-center">
+       <div id="char-left-sprite" class="text-9xl mb-2">
+        🤴
+       </div>
+       <div id="char-left-name" class="title-font text-sm px-3 py-1 rounded" style="background: rgba(201, 162, 39, 0.2); color: var(--accent-gold);"></div>
+      </div>
+     </div>
+     <div id="character-center" class="transition-all duration-500 transform scale-100 opacity-0">
+      <div class="character-sprite text-center">
+       <div id="char-center-sprite" class="text-9xl mb-2">
+        👸
+       </div>
+       <div id="char-center-name" class="title-font text-sm px-3 py-1 rounded" style="background: rgba(201, 162, 39, 0.2); color: var(--accent-gold);"></div>
+      </div>
+     </div>
+     <div id="character-right" class="absolute right-10 bottom-48 transition-all duration-500 transform scale-100 opacity-0">
+      <div class="character-sprite text-center">
+       <div id="char-right-sprite" class="text-9xl mb-2">
+        👤
+       </div>
+       <div id="char-right-name" class="title-font text-sm px-3 py-1 rounded" style="background: rgba(201, 162, 39, 0.2); color: var(--accent-gold);"></div>
+      </div>
+     </div>
+    </div><!-- UI Layer -->
+    <div class="absolute inset-0 flex flex-col"><!-- Top Bar -->
+     <div class="flex justify-between items-center p-4" style="background: linear-gradient(180deg, rgba(26, 20, 16, 0.9) 0%, transparent 100%);">
+      <div class="flex items-center gap-4"><span id="chapter-indicator" class="title-font text-sm px-4 py-2 rounded" style="background: var(--secondary-surface); color: var(--accent-gold); border: 1px solid var(--accent-gold);"> Babak I </span>
+      </div>
+      <div class="flex items-center gap-2"><button id="btn-music" class="p-2 rounded hover:opacity-80 transition-opacity" style="background: var(--secondary-surface); color: var(--accent-gold);" title="Musik"> 🎵 </button> <button id="btn-menu" class="p-2 rounded hover:opacity-80 transition-opacity" style="background: var(--secondary-surface); color: var(--accent-gold);" title="Menu"> ☰ </button> <button id="btn-save-quick" class="p-2 rounded hover:opacity-80 transition-opacity" style="background: var(--secondary-surface); color: var(--accent-gold);" title="Simpan Cepat"> 💾 </button> <button id="btn-auto" class="p-2 rounded hover:opacity-80 transition-opacity" style="background: var(--secondary-surface); color: var(--text-color);" title="Mode Otomatis"> ▶️ </button> <button id="btn-skip" class="p-2 rounded hover:opacity-80 transition-opacity" style="background: var(--secondary-surface); color: var(--text-color);" title="Lewati"> ⏭️ </button>
+      </div>
+     </div><!-- Spacer -->
+     <div class="flex-1"></div><!-- Dialog Box -->
+     <div id="dialog-container" class="p-4" style="background: linear-gradient(0deg, rgba(26, 20, 16, 0.95) 0%, rgba(26, 20, 16, 0.8) 80%, transparent 100%);">
+      <div class="dialog-box max-w-4xl mx-auto p-6"><!-- Speaker Name -->
+       <div id="speaker-name" class="title-font text-lg mb-3 flex items-center gap-2" style="color: var(--accent-gold);"><span class="text-xl">👑</span> <span>Narator</span>
+       </div><!-- Dialog Text -->
+       <div id="dialog-text" class="text-lg md:text-xl leading-relaxed mb-4 min-h-24" style="color: var(--text-color);">
+        <p>Selamat datang di Kerajaan Astravia...</p>
+       </div><!-- Click indicator -->
+       <div id="click-indicator" class="text-right animate-pulse"><span style="color: var(--accent-gold);">▼ Klik untuk lanjut</span>
+       </div><!-- Choices Container -->
+       <div id="choices-container" class="hidden space-y-3 mt-4">
+       </div>
+      </div>
+     </div>
+    </div><!-- Affection Indicators (hidden, tracked internally) -->
+    <div id="affection-display" class="absolute top-16 right-4 hidden">
+     <div class="p-3 rounded" style="background: var(--secondary-surface); border: 1px solid var(--accent-gold);">
+      <div class="flex items-center gap-2 mb-2"><span>🤴</span>
+       <div class="w-24 h-2 rounded overflow-hidden" style="background: var(--primary-bg);">
+        <div id="affection-rifky-bar" class="h-full transition-all duration-500" style="width: 50%; background: var(--accent-gold);"></div>
+       </div>
+      </div>
+      <div class="flex items-center gap-2"><span>👸</span>
+       <div class="w-24 h-2 rounded overflow-hidden" style="background: var(--primary-bg);">
+        <div id="affection-sinta-bar" class="h-full transition-all duration-500" style="width: 50%; background: var(--accent-crimson);"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Menu Overlay -->
+   <div id="menu-overlay" class="absolute inset-0 hidden z-40 menu-overlay flex items-center justify-center">
+    <div class="ornate-border p-8 rounded-lg max-w-md w-full mx-4" style="background: var(--secondary-surface);">
+     <h2 class="title-font text-2xl text-center mb-6" style="color: var(--accent-gold);">📜 Menu</h2>
+     <div class="space-y-3"><button id="menu-resume" class="choice-btn w-full py-3 px-6 rounded title-font"> ▶️ Lanjutkan </button> <button id="menu-save" class="choice-btn w-full py-3 px-6 rounded title-font"> 💾 Simpan </button> <button id="menu-load" class="choice-btn w-full py-3 px-6 rounded title-font"> 📂 Muat </button> <button id="menu-title" class="choice-btn w-full py-3 px-6 rounded title-font"> 🏠 Menu Utama </button>
+     </div>
+    </div>
+   </div><!-- Save/Load Overlay -->
+   <div id="saveload-overlay" class="absolute inset-0 hidden z-50 menu-overlay flex items-center justify-center">
+    <div class="ornate-border p-6 rounded-lg max-w-lg w-full mx-4 max-h-96 overflow-hidden" style="background: var(--secondary-surface);">
+     <div class="flex justify-between items-center mb-4">
+      <h2 id="saveload-title" class="title-font text-xl" style="color: var(--accent-gold);">💾 Simpan Game</h2><button id="saveload-close" class="text-2xl hover:opacity-70 transition-opacity" style="color: var(--accent-gold);">✕</button>
+     </div>
+     <div id="save-slots" class="space-y-3 overflow-y-auto max-h-64 pr-2"><!-- Save slots will be generated here -->
+     </div>
+    </div>
+   </div><!-- Ending Screen -->
+   <div id="ending-screen" class="absolute inset-0 hidden z-30 flex items-center justify-center" style="background: linear-gradient(180deg, #0a0808 0%, #1a1410 50%, #0a0808 100%);">
+    <div class="text-center fade-in max-w-2xl mx-4">
+     <div class="text-8xl mb-6" id="ending-icon">
+      👑
+     </div>
+     <h1 id="ending-title" class="title-font text-4xl md:text-5xl mb-4" style="color: var(--accent-gold); text-shadow: 0 0 30px rgba(201, 162, 39, 0.5);">The End</h1>
+     <p id="ending-subtitle" class="medieval-font text-xl mb-6 italic" style="color: var(--text-color);">Ending yang Anda dapatkan</p>
+     <div class="w-48 h-1 mx-auto mb-6 rounded" style="background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);"></div>
+     <p id="ending-description" class="text-lg mb-8 leading-relaxed" style="color: var(--text-color);">Deskripsi ending...</p>
+     <div class="space-y-3"><button id="ending-restart" class="choice-btn py-3 px-8 rounded-lg title-font"> 🔄 Mulai Ulang </button> <button id="ending-title-btn" class="choice-btn py-3 px-8 rounded-lg title-font"> 🏠 Menu Utama </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // =====================================================
+    // THE ASTRAVIAN CHRONICLES: HEART OF THE KINGDOM
+    // A Medieval Visual Novel Game
+    // =====================================================
+
+    // Game State
+    let gameState = {
+      currentScene: 'prologue_1',
+      affectionRifky: 50,
+      affectionSinta: 50,
+      storyFlags: {},
+      choicesMade: [],
+      isAutoMode: false,
+      textSpeed: 30,
+      saves: [],
+      isMusicPlaying: true
+    };
+
+    // Default config for Element SDK
+    const defaultConfig = {
+      game_title: 'The Astravian Chronicles',
+      subtitle: 'Heart of the Kingdom',
+      background_color: '#1a1410',
+      surface_color: '#2d251e',
+      text_color: '#e8dcc8',
+      accent_color: '#c9a227',
+      secondary_accent: '#8b2942'
+    };
+
+    let config = { ...defaultConfig };
+
+    // =====================================================
+    // CHARACTER DATABASE
+    // =====================================================
+    const characters = {
+      narrator: { name: 'Narator', sprite: '📜', color: '#c9a227' },
+      rifky: { name: 'Pangeran Rifky Sintara', sprite: '🤴', color: '#4a90d9' },
+      sinta: { name: 'Putri Sinta Valdris', sprite: '👸', color: '#e84393' },
+      darius: { name: 'Raja Darius', sprite: '👑', color: '#f1c40f' },
+      magnus: { name: 'Raja Magnus', sprite: '🤴', color: '#8b4513' },
+      elara: { name: 'Ratu Elara', sprite: '👸', color: '#9b59b6' },
+      aldric: { name: 'Sir Aldric', sprite: '⚔️', color: '#7f8c8d' },
+      celestine: { name: 'Lady Celestine', sprite: '👵', color: '#bdc3c7' },
+      varian: { name: 'Kapten Varian', sprite: '🛡️', color: '#2c3e50' },
+      maya: { name: 'Maya', sprite: '👧', color: '#e67e22' },
+      kiano: { name: 'Pangeran Kiano', sprite: '🧒', color: '#3498db' },
+      renata: { name: 'Putri Renata', sprite: '👩', color: '#c0392b' },
+      harland: { name: 'Duke Harland', sprite: '🎩', color: '#2c3e50' },
+      lyna: { name: 'Lyna', sprite: '💁', color: '#1abc9c' },
+      brynn: { name: 'Komandan Brynn', sprite: '🏹', color: '#27ae60' },
+      wizard: { name: 'Penyihir Agung Merrick', sprite: '🧙', color: '#9b59b6' },
+      theron: { name: 'Pemimpin Suku Utara Theron', sprite: '🦁', color: '#d35400' },
+      prince1: { name: 'Pangeran Edmund', sprite: '🤴', color: '#16a085' },
+      prince2: { name: 'Pangeran Leopold', sprite: '🤴', color: '#8e44ad' },
+      prince3: { name: 'Pangeran Cedric', sprite: '🤴', color: '#2980b9' }
+    };
+
+    // =====================================================
+    // SCENE DATABASE - 30+ SCENES WITH BRANCHING PATHS
+    // =====================================================
+    const scenes = {
+      // ===== BABAK I: PERTEMUAN PERTAMA =====
+      prologue_1: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [],
+        dialogs: [
+          { speaker: 'narrator', text: '𝔇𝔦 𝔱𝔞𝔫𝔞𝔥 𝔄𝔰𝔱𝔯𝔞𝔳𝔦𝔞 𝔶𝔞𝔫𝔤 𝔪𝔢𝔤𝔞𝔥, 𝔡𝔦 𝔪𝔞𝔫𝔞 𝔭𝔢𝔡𝔞𝔫𝔤 𝔟𝔢𝔯𝔰𝔦𝔫𝔞𝔯 𝔡𝔞𝔫 𝔪𝔞𝔥𝔨𝔬𝔱𝔞 𝔟𝔢𝔯𝔨𝔦𝔩𝔞𝔲...', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Sebuah kisah cinta terlarang akan dimulai—antara dua jiwa yang ditakdirkan untuk bersatu, namun terpisah oleh jurang politik yang dalam.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Kerajaan Astravia dan Valdris telah bermusuhan selama tiga generasi. Darah telah tertumpah, air mata telah mengering, dan kebencian telah mengakar dalam.', expression: 'neutral' }
+        ],
+        next: 'prologue_2'
+      },
+
+      prologue_2: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [{ position: 'center', char: 'rifky', expression: 'neutral' }],
+        dialogs: [
+          { speaker: 'narrator', text: 'Di singgasana Astravia, seorang pangeran muda menatap kosong ke luar jendela istana. Matanya dingin seperti musim dingin yang tak pernah berakhir.', expression: 'neutral' },
+          { speaker: 'rifky', text: '...', expression: 'sad' },
+          { speaker: 'narrator', text: 'Pangeran Rifky Sintara—pewaris takhta yang terkenal akan kecerdasannya, namun juga kedinginannya. Trauma masa kecil telah membekukan hatinya.', expression: 'neutral' }
+        ],
+        next: 'prologue_3'
+      },
+
+      prologue_3: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'darius', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'darius', text: 'Rifky, anakku. Sudah tiba waktunya engkau mengetahui keputusan yang akan mengubah nasib kerajaan kita.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Keputusan apa, Ayahanda? Apakah ini tentang perbatasan utara lagi?', expression: 'neutral' },
+          { speaker: 'darius', text: 'Lebih dari itu. Setelah bertahun-tahun bermusuhan... Astravia dan Valdris akan berdamai.', expression: 'neutral' },
+          { speaker: 'rifky', text: '...Berdamai? Dengan kerajaan yang telah membunuh Ibunda?', expression: 'angry' }
+        ],
+        next: 'prologue_4'
+      },
+
+      prologue_4: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'angry' },
+          { position: 'right', char: 'darius', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'darius', text: 'Aku tahu, anakku. Aku tahu sakitnya. Tapi rakyat kita sudah terlalu lama menderita. Perang ini harus berakhir.', expression: 'sad' },
+          { speaker: 'darius', text: 'Dan untuk menyegel perdamaian ini... engkau akan menikahi Putri Sinta Valdris.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'APA?!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Petir seolah menyambar di dalam dada Rifky. Menikahi putri dari kerajaan yang paling ia benci?', expression: 'neutral' }
+        ],
+        choices: [
+          { text: '💢 "Aku menolak! Ini pengkhianatan terhadap mendiang Ibunda!"', next: 'refuse_marriage', affection: { rifky: -5 }, flag: 'refused_at_first' },
+          { text: '😔 "...Jika itu demi rakyat, aku akan mempertimbangkannya."', next: 'accept_reluctantly', affection: { rifky: 5 }, flag: 'accepted_reluctantly' },
+          { text: '🤔 "Ceritakan lebih lanjut tentang Putri ini."', next: 'ask_about_sinta', affection: { sinta: 5 }, flag: 'curious_about_sinta' }
+        ]
+      },
+
+      refuse_marriage: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'angry' },
+          { position: 'right', char: 'darius', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Tidak! Aku tidak akan pernah menikahi putri musuh! Darah Ibunda masih menangis menuntut keadilan!', expression: 'angry' },
+          { speaker: 'darius', text: 'Rifky... ibundamu tidak akan menginginkan kita terus hidup dalam kebencian.', expression: 'sad' },
+          { speaker: 'rifky', text: 'Bagaimana Ayahanda bisa tahu apa yang Ibunda inginkan?! Beliau sudah tiada!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Rifky berlari keluar dari ruang singgasana, meninggalkan ayahnya yang terdiam dengan tatapan penuh kesedihan.', expression: 'neutral' }
+        ],
+        next: 'garden_escape'
+      },
+
+      accept_reluctantly: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'sad' },
+          { position: 'right', char: 'darius', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: '...Jika memang tidak ada jalan lain. Tapi jangan harap aku akan mencintainya.', expression: 'sad' },
+          { speaker: 'darius', text: 'Aku tidak meminta cinta, anakku. Hanya... berikan dia kesempatan.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Kesempatan untuk apa? Untuk membuatku lebih membenci keluarganya?', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Dengan hati yang berat, Rifky menerima nasibnya. Namun ia berjanji dalam hati—ia tidak akan pernah membuka hatinya.', expression: 'neutral' }
+        ],
+        next: 'garden_escape'
+      },
+
+      ask_about_sinta: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'darius', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Siapa dia? Putri yang akan menjadi... calon istriku?', expression: 'neutral' },
+          { speaker: 'darius', text: 'Putri Sinta Valdris. Mereka mengatakan ia berbeda dari keluarganya. Ceria, pemberani...', expression: 'neutral' },
+          { speaker: 'darius', text: '...dan konon, ia ahli memanah yang tak terkalahkan di seluruh Valdris.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Seorang putri yang bisa menggunakan senjata? Menarik...', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Untuk pertama kalinya, ada kilatan rasa ingin tahu di mata Rifky yang biasanya kosong.', expression: 'neutral' }
+        ],
+        next: 'garden_escape'
+      },
+
+      garden_escape: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-garden',
+        timeOfDay: 'evening',
+        characters: [{ position: 'center', char: 'rifky', expression: 'sad' }],
+        dialogs: [
+          { speaker: 'narrator', text: 'Senja itu, Rifky melarikan diri ke taman rahasia ibundanya—satu-satunya tempat di istana yang masih menyimpan kenangan indah.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Ibunda... apa yang harus kulakukan? Mengapa takdir begitu kejam?', expression: 'sad' },
+          { speaker: 'narrator', text: 'Bunga mawar putih—kesukaan mendiang permaisuri—bermekaran di sekitarnya, seolah berbisik memberikan jawaban.', expression: 'neutral' }
+        ],
+        next: 'first_meeting'
+      },
+
+      first_meeting: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-garden',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'surprised' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Tiba-tiba, suara gemerisik terdengar dari balik semak. Rifky menegakkan tubuhnya, siap siaga.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Oh! Maafkan aku, aku tidak tahu ada orang di sini!', expression: 'shy' },
+          { speaker: 'narrator', text: 'Seorang gadis muncul—rambutnya panjang tergerai, matanya berbinar seperti bintang, dan... busur panah tersampir di punggungnya.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Siapa kau? Bagaimana bisa masuk ke taman pribadi kerajaan?', expression: 'angry' },
+          { speaker: 'sinta', text: 'Ah, aku... aku tersesat! Istana ini sangat besar, kau tahu? Hehe~', expression: 'happy' }
+        ],
+        next: 'first_meeting_2'
+      },
+
+      first_meeting_2: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-garden',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Tersesat dengan busur panah? Kau bukan pencuri biasa.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Pencuri?! Aku ini—!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Gadis itu menghentikan ucapannya, seolah baru menyadari sesuatu.', expression: 'neutral' },
+          { speaker: 'sinta', text: '...Aku ini penggemar bunga! Ya, benar! Aku dengar taman ini punya mawar putih yang langka!', expression: 'happy' },
+          { speaker: 'rifky', text: 'Mawar putih ini... adalah bunga kesukaan mendiang ibuku Jean.', expression: 'sad' }
+        ],
+        choices: [
+          { text: '🥀 "Pergilah. Aku ingin sendiri."', next: 'cold_response', affection: { sinta: -10, rifky: -5 }, flag: 'was_cold_first_meeting' },
+          { text: '🌹 "Kau boleh melihatnya... tapi jangan rusak apapun."', next: 'warm_response', affection: { sinta: 10, rifky: 5 }, flag: 'was_kind_first_meeting' },
+          { text: '🤔 "Tunggu... siapa sebenarnya kau?"', next: 'suspicious_response', affection: { sinta: 5 }, flag: 'was_suspicious_first_meeting' }
+        ]
+      },
+
+      cold_response: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-garden',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'angry' },
+          { position: 'right', char: 'sinta', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Pergilah. Tempat ini bukan untuk orang asing.', expression: 'angry' },
+          { speaker: 'sinta', text: '...Baiklah. Maaf sudah mengganggu.', expression: 'sad' },
+          { speaker: 'narrator', text: 'Ada kilatan kekecewaan di mata gadis itu, namun ia tetap tersenyum—senyum yang sedikit terluka.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Mawar putih yang indah... sama seperti orang yang menanamnya, pasti.', expression: 'sad' },
+          { speaker: 'narrator', text: 'Gadis itu berlalu, meninggalkan Rifky dengan perasaan aneh yang tak bisa ia jelaskan.', expression: 'neutral' }
+        ],
+        next: 'revelation_scene'
+      },
+
+      warm_response: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-garden',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: '...Kau boleh melihatnya. Tapi hati-hati.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Sungguh?! Terima kasih! Kau tidak sedingin kelihatannya!', expression: 'happy' },
+          { speaker: 'rifky', text: 'Apa maksudmu "sedingin kelihatannya"?', expression: 'angry' },
+          { speaker: 'sinta', text: 'Ahaha, tidak ada~ Wah, mawar ini benar-benar cantik! Ibundamu pasti orang yang lembut.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Rifky terdiam. Sudah lama tidak ada yang berbicara tentang ibunya dengan nada sehangat itu.', expression: 'neutral' }
+        ],
+        next: 'revelation_scene'
+      },
+
+      suspicious_response: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-garden',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'shy' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Tunggu. Busur Valdris... gaun dengan lambang bulan... Siapa sebenarnya kau?', expression: 'neutral' },
+          { speaker: 'sinta', text: 'E-eh? Kau mengenali busurku?', expression: 'shy' },
+          { speaker: 'rifky', text: 'Aku mempelajari semua senjata kerajaan musuh. Busur itu hanya dimiliki bangsawan tinggi Valdris.', expression: 'neutral' },
+          { speaker: 'sinta', text: '...Sepertinya aku ketahuan, ya?', expression: 'shy' },
+          { speaker: 'narrator', text: 'Gadis itu menghela napas, lalu tersenyum—senyum yang entah mengapa, membuat jantung Rifky berdetak lebih cepat.', expression: 'neutral' }
+        ],
+        next: 'revelation_scene'
+      },
+
+      revelation_scene: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-garden',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'surprised' },
+          { position: 'right', char: 'sinta', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'sinta', text: 'Baiklah, aku akan jujur. Namaku Sinta Valdris. Putri Kedua Kerajaan Valdris.', expression: 'neutral' },
+          { speaker: 'rifky', text: '...Valdris?!', expression: 'surprised' },
+          { speaker: 'sinta', text: 'Dan kau pasti Pangeran Rifky Sintara. Calon suamiku.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Jadi kau... datang untuk mengintai?', expression: 'angry' },
+          { speaker: 'sinta', text: 'Mengintai? Tidak! Aku datang lebih awal karena... karena aku ingin tahu seperti apa orang yang akan kunikahi.', expression: 'shy' }
+        ],
+        next: 'revelation_scene_2'
+      },
+
+      revelation_scene_2: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-garden',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'sinta', text: 'Mereka bilang kau dingin, angkuh, dan tidak punya hati. Tapi...', expression: 'happy' },
+          { speaker: 'rifky', text: 'Tapi apa?', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Orang yang merawat taman ibunya dengan penuh kasih... tidak mungkin tidak punya hati.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Kata-kata itu menembus lapisan es yang selama ini Rifky bangun di sekelilingnya.', expression: 'neutral' },
+          { speaker: 'rifky', text: '...Kau aneh.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Aku tahu! Itu pujian, kan?', expression: 'happy' }
+        ],
+        next: 'chapter1_end'
+      },
+
+      chapter1_end: {
+        chapter: 'Babak I: Pertemuan Pertama',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Malam itu, di bawah cahaya bulan yang menyinari taman mawar putih...', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Dua jiwa yang seharusnya menjadi musuh, menemukan sesuatu yang tidak terduga dalam diri satu sama lain.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Pangeran Rifky... maukah kau memberiku satu kesempatan?', expression: 'neutral' },
+          { speaker: 'rifky', text: '...Kesempatan untuk apa?', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Untuk membuktikan bahwa tidak semua Valdris adalah musuhmu.', expression: 'happy' }
+        ],
+        choices: [
+          { text: '❤️ "...Satu kesempatan. Hanya satu."', next: 'chapter2_start_good', affection: { sinta: 15, rifky: 10 }, flag: 'gave_chance' },
+          { text: '💔 "Aku tidak bisa menjanjikan apapun."', next: 'chapter2_start_neutral', affection: { sinta: 5 }, flag: 'no_promise' }
+        ]
+      },
+
+      // ===== BABAK II: KONFLIK POLITIK =====
+      chapter2_start_good: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [],
+        dialogs: [
+          { speaker: 'narrator', text: '❦ Babak II: Badai yang Mendekat ❦', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Seminggu telah berlalu sejak pertemuan pertama mereka. Upacara pertunangan resmi akan segera dilaksanakan.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Namun, tidak semua orang menyambut perdamaian ini dengan tangan terbuka...', expression: 'neutral' }
+        ],
+        next: 'political_tension'
+      },
+
+      chapter2_start_neutral: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [],
+        dialogs: [
+          { speaker: 'narrator', text: '❦ Babak II: Badai yang Mendekat ❦', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Seminggu berlalu dalam ketegangan. Rifky menjaga jarak dari Sinta, namun pikirannya terus melayang padanya.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Sementara itu, konspirasi mulai bergerak di balik bayangan...', expression: 'neutral' }
+        ],
+        next: 'political_tension'
+      },
+
+      political_tension: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'harland', expression: 'neutral' },
+          { position: 'right', char: 'renata', expression: 'angry' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Di sayap barat istana Valdris...', expression: 'neutral' },
+          { speaker: 'harland', text: 'Putri Renata, apa Anda akan membiarkan adikmu merebut segalanya?', expression: 'neutral' },
+          { speaker: 'renata', text: 'Sinta selalu mendapat yang terbaik. Selalu! Dan sekarang... ia akan menjadi permaisuri Astravia?!', expression: 'angry' },
+          { speaker: 'harland', text: 'Perdamaian ini tidak menguntungkan bagi kita. Tapi ada cara untuk menghentikannya...', expression: 'neutral' },
+          { speaker: 'renata', text: 'Aku mendengarkan, Duke Harland.', expression: 'neutral' }
+        ],
+        next: 'sinta_archery'
+      },
+
+      sinta_archery: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-garden',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'center', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Di arena latihan Astravia, Sinta menunjukkan kemampuannya yang tersembunyi.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Hyaaa!', expression: 'happy' },
+          { speaker: 'narrator', text: '*THWACK!* Anak panah menancap tepat di tengah sasaran, diikuti dua anak panah lagi yang membelah anak panah pertama!', expression: 'neutral' }
+        ],
+        next: 'rifky_watches'
+      },
+
+      rifky_watches: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-garden',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'surprised' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: '...Mengesankan.', expression: 'surprised' },
+          { speaker: 'sinta', text: 'Pangeran! Kau mengagetkanku!', expression: 'shy' },
+          { speaker: 'rifky', text: 'Mereka tidak berbohong tentang kemampuan memanahmu Jean.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Hehe, ini satu-satunya hal yang bisa kubanggakan! Mau mencoba?', expression: 'happy' },
+          { speaker: 'narrator', text: 'Sinta menyodorkan busurnya dengan senyum cerah—senyum yang perlahan mulai melelehkan hati Rifky.', expression: 'neutral' }
+        ],
+        choices: [
+          { text: '🏹 "Baiklah. Ajari aku."', next: 'archery_lesson', affection: { sinta: 10, rifky: 10 }, flag: 'learned_archery' },
+          { text: '⚔️ "Aku lebih ahli pedang. Mau bertanding?"', next: 'sword_challenge', affection: { rifky: 5 }, flag: 'challenged_sword' }
+        ]
+      },
+
+      archery_lesson: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-garden',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'sinta', text: 'Begini... tarik napas, fokuskan pandangan, dan... lepaskan saat kau yakin.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Tangan Sinta membimbing lengan Rifky. Jarak di antara mereka begitu dekat hingga Rifky bisa mencium aroma bunga dari rambutnya.', expression: 'neutral' },
+          { speaker: 'rifky', text: '...Kau sangat dekat.', expression: 'shy' },
+          { speaker: 'sinta', text: 'Eh?! M-maaf! Aku hanya—', expression: 'shy' },
+          { speaker: 'rifky', text: 'Tidak apa. Lanjutkan.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Untuk pertama kalinya, Rifky tidak menolak kehangatan seseorang.', expression: 'neutral' }
+        ],
+        next: 'romantic_moment_1'
+      },
+
+      sword_challenge: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-garden',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'sinta', text: 'Bertanding pedang? Dengan senang hati!', expression: 'happy' },
+          { speaker: 'narrator', text: 'Mereka bertanding selama hampir satu jam. Rifky menang, tapi ia harus mengakui—Sinta adalah lawan yang tangguh.', expression: 'neutral' },
+          { speaker: 'rifky', text: '*terengah* Kau... tidak buruk untuk seorang putri.', expression: 'neutral' },
+          { speaker: 'sinta', text: '*terengah* Dan kau... tidak sedingin yang orang-orang katakan.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Mereka bertukar pandang, dan untuk sesaat, dunia seolah berhenti berputar.', expression: 'neutral' }
+        ],
+        next: 'romantic_moment_1'
+      },
+
+      romantic_moment_1: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'shy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Malam tiba. Mereka duduk di taman mawar putih, memandang bintang-bintang.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Rifky... boleh aku bertanya sesuatu yang pribadi?', expression: 'shy' },
+          { speaker: 'rifky', text: 'Tergantung pertanyaannya.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Apa yang terjadi... pada ibundamu?', expression: 'sad' },
+          { speaker: 'narrator', text: 'Rifky terdiam. Kenangan menyakitkan itu kembali muncul—api, jeritan, dan... lambang Valdris di baju para penyerang.', expression: 'neutral' }
+        ],
+        choices: [
+          { text: '💔 Ceritakan yang sebenarnya.', next: 'tell_truth', affection: { sinta: 15, rifky: 15 }, flag: 'shared_past' },
+          { text: '🤐 "Aku belum siap membicarakannya."', next: 'keep_secret', affection: { sinta: 5, rifky: -5 }, flag: 'kept_secret' }
+        ]
+      },
+
+      tell_truth: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'sad' },
+          { position: 'right', char: 'sinta', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Sepuluh tahun lalu... ada serangan di perbatasan. Ibunda sedang berkunjung ke desa untuk membagikan bantuan.', expression: 'sad' },
+          { speaker: 'rifky', text: 'Para penyerang... mereka memakai lambang Valdris. Ibunda... melindungiku.', expression: 'sad' },
+          { speaker: 'sinta', text: 'Ya Tuhan... Rifky, aku... aku tidak tahu...', expression: 'sad' },
+          { speaker: 'rifky', text: 'Sejak saat itu, aku membenci apapun yang berhubungan dengan Valdris. Termasuk... kau.', expression: 'sad' },
+          { speaker: 'sinta', text: 'Aku mengerti... dan aku minta maaf. Walaupun aku tidak tahu apa yang sebenarnya terjadi... aku minta maaf.', expression: 'sad' }
+        ],
+        next: 'sinta_revelation'
+      },
+
+      keep_secret: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Maaf. Ada hal-hal yang... belum bisa kuceritakan.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Tidak apa-apa. Aku mengerti.', expression: 'sad' },
+          { speaker: 'narrator', text: 'Sinta tersenyum, tapi ada kesedihan di matanya. Ia tahu ada tembok yang masih menghalangi mereka.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Tapi suatu hari... aku harap kau mau berbagi bebanmu denganku.', expression: 'neutral' }
+        ],
+        next: 'sinta_revelation'
+      },
+
+      sinta_revelation: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'sinta', text: 'Rifky... ada sesuatu yang harus kau tahu tentang serangan itu.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Apa maksudmu?', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Aku pernah menemukan dokumen rahasia di arsip kerajaan. Serangan itu... tidak dilakukan oleh tentara resmi Valdris.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Apa?!', expression: 'surprised' },
+          { speaker: 'sinta', text: 'Ada pihak ketiga yang ingin kedua kerajaan terus berperang. Mereka menyamar... untuk memicu kebencian.', expression: 'sad' }
+        ],
+        next: 'conspiracy_revealed'
+      },
+
+      conspiracy_revealed: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'angry' },
+          { position: 'right', char: 'sinta', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Siapa? Siapa yang berani...?!', expression: 'angry' },
+          { speaker: 'sinta', text: 'Aku belum tahu. Tapi aku curiga ini ada hubungannya dengan Duke Harland dan... kakakku, Renata.', expression: 'sad' },
+          { speaker: 'rifky', text: 'Kakakmu? Mengapa ia melakukan itu?', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Renata selalu... cemburu. Dan Harland punya kepentingan bisnis dari perdagangan senjata perang.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Sebuah konspirasi besar mulai terungkap. Kebencian Rifky selama ini... mungkin salah sasaran.', expression: 'neutral' }
+        ],
+        next: 'chapter2_end'
+      },
+
+      chapter2_end: {
+        chapter: 'Babak II: Badai yang Mendekat',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Jika yang kau katakan benar... maka selama ini aku membenci orang yang salah.', expression: 'sad' },
+          { speaker: 'sinta', text: 'Kita akan mencari kebenarannya bersama. Aku janji.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Sinta menggenggam tangan Rifky—sebuah gestur sederhana yang mengandung sejuta makna.', expression: 'neutral' },
+          { speaker: 'rifky', text: '...Terima kasih, Sinta.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Untuk pertama kalinya, Rifky menyebut namanya. Bukan "Putri Valdris", tapi... Sinta.', expression: 'neutral' }
+        ],
+        next: 'chapter3_start'
+      },
+
+      // ===== BABAK III: UJIAN CINTA =====
+      chapter3_start: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [],
+        dialogs: [
+          { speaker: 'narrator', text: '❦ Babak III: Ujian Cinta ❦', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Hari pertunangan resmi tiba. Seluruh kerajaan berkumpul untuk menyaksikan sejarah baru tercipta.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Namun, badai sesungguhnya baru akan dimulai...', expression: 'neutral' }
+        ],
+        next: 'engagement_ceremony'
+      },
+
+      engagement_ceremony: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'darius', expression: 'happy' },
+          { position: 'center', char: 'magnus', expression: 'neutral' },
+          { position: 'right', char: 'elara', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'darius', text: 'Hari ini, kita menyaksikan bersatunya dua kerajaan yang telah lama berpisah!', expression: 'happy' },
+          { speaker: 'magnus', text: 'Semoga aliansi ini membawa kemakmuran bagi kedua negeri.', expression: 'neutral' },
+          { speaker: 'elara', text: 'Putriku Sinta... semoga kau menemukan kebahagiaan.', expression: 'happy' }
+        ],
+        next: 'engagement_ceremony_2'
+      },
+
+      engagement_ceremony_2: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Rifky dan Sinta berdiri di altar, di hadapan ratusan tamu dari kedua kerajaan.', expression: 'neutral' },
+          { speaker: 'sinta', text: '*berbisik* Gugup?', expression: 'happy' },
+          { speaker: 'rifky', text: '*berbisik* Seorang Astravian tidak gugup.', expression: 'neutral' },
+          { speaker: 'sinta', text: '*berbisik* Bohong. Tanganmu berkeringat, Pangeran~', expression: 'happy' },
+          { speaker: 'rifky', text: '...Diam.', expression: 'shy' }
+        ],
+        next: 'interruption'
+      },
+
+      interruption: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'center', char: 'renata', expression: 'angry' }
+        ],
+        dialogs: [
+          { speaker: 'renata', text: 'HENTIKAN UPACARA INI!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Pintu aula terbuka dengan keras. Putri Renata berdiri di sana, matanya berkilat dengan amarah.', expression: 'neutral' },
+          { speaker: 'renata', text: 'Pertunangan ini tidak sah! Sinta telah mengkhianati Valdris!', expression: 'angry' },
+          { speaker: 'sinta', text: 'Kakak! Apa yang kau lakukan?!', expression: 'surprised' }
+        ],
+        next: 'accusation'
+      },
+
+      accusation: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'renata', expression: 'angry' },
+          { position: 'right', char: 'sinta', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'renata', text: 'Adikku yang manis telah membocorkan rahasia militer Valdris kepada Astravia! Dia adalah mata-mata!', expression: 'angry' },
+          { speaker: 'magnus', text: 'Apa?! Sinta, apakah ini benar?!', expression: 'angry' },
+          { speaker: 'sinta', text: 'Tidak, Ayahanda! Ini fitnah! Aku tidak—', expression: 'sad' },
+          { speaker: 'renata', text: 'Aku memiliki bukti! Surat-surat yang dikirimnya ke Astravia!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Renata melemparkan setumpuk surat ke lantai. Surat-surat yang jelas dipalsukan, tapi tampak sangat meyakinkan.', expression: 'neutral' }
+        ],
+        choices: [
+          { text: '🛡️ Rifky membela Sinta: "Ini jelas konspirasi!"', next: 'defend_sinta', affection: { sinta: 20, rifky: 15 }, flag: 'defended_sinta' },
+          { text: '🤔 Rifky diam dan menunggu penjelasan.', next: 'stay_silent', affection: { sinta: -10, rifky: -5 }, flag: 'stayed_silent' }
+        ]
+      },
+
+      defend_sinta: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'angry' },
+          { position: 'right', char: 'sinta', expression: 'surprised' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'CUKUP! Ini jelas fitnah yang direncanakan!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Semua orang terdiam. Sang pangeran yang terkenal dingin, kini berdiri membela calon istrinya dengan berapi-api.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Sinta adalah orang yang paling tulus yang pernah kutemui. Ia tidak mungkin mengkhianati siapapun!', expression: 'angry' },
+          { speaker: 'sinta', text: 'Rifky...', expression: 'surprised' },
+          { speaker: 'rifky', text: 'Dan aku tahu siapa dalang di balik semua ini. Duke Harland, majulah!', expression: 'angry' }
+        ],
+        next: 'harland_confrontation'
+      },
+
+      stay_silent: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'sinta', expression: 'sad' },
+          { position: 'right', char: 'rifky', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Rifky terdiam. Keraguan masa lalu kembali menghantui pikirannya.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Rifky... kau... kau tidak percaya padaku?', expression: 'sad' },
+          { speaker: 'rifky', text: '...Aku perlu waktu untuk berpikir.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Air mata mengalir di pipi Sinta. Kepercayaan yang mereka bangun, retak dalam sekejap.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Aku mengerti... lagipula, aku hanyalah putri musuhmu, bukan?', expression: 'sad' }
+        ],
+        next: 'harland_victory'
+      },
+
+      harland_confrontation: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'angry' },
+          { position: 'right', char: 'harland', expression: 'surprised' }
+        ],
+        dialogs: [
+          { speaker: 'harland', text: 'A-apa?! Saya tidak tahu apa yang Anda bicarakan, Pangeran!', expression: 'surprised' },
+          { speaker: 'rifky', text: 'Sinta sudah menceritakan segalanya. Tentang dokumen yang ia temukan. Tentang siapa yang sebenarnya menyerang ibuku.', expression: 'angry' },
+          { speaker: 'harland', text: 'Itu... itu fitnah!', expression: 'angry' },
+          { speaker: 'aldric', text: 'Yang Mulia! Pengawal menemukan bukti di kamar Duke Harland—dokumen konspirasi dan emas dari kerajaan asing!', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Sir Aldric muncul dengan sekelompok pengawal, membawa bukti yang damning.', expression: 'neutral' }
+        ],
+        next: 'truth_revealed'
+      },
+
+      harland_victory: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'center', char: 'harland', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'magnus', text: 'Sinta... kau telah mempermalukan kerajaan. Kau akan dikurung sampai penyelidikan selesai.', expression: 'angry' },
+          { speaker: 'narrator', text: 'Sinta dibawa pergi oleh pengawal. Ia menoleh ke belakang, menatap Rifky dengan mata penuh luka.', expression: 'neutral' },
+          { speaker: 'harland', text: '*berbisik ke dirinya sendiri* Sempurna. Rencanaku berhasil...', expression: 'happy' },
+          { speaker: 'narrator', text: 'Pertunangan dibatalkan. Perdamaian yang baru saja terjalin, hancur berantakan.', expression: 'neutral' }
+        ],
+        next: 'rifky_regret'
+      },
+
+      rifky_regret: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'center', char: 'rifky', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Malam itu, Rifky berdiri sendirian di taman mawar putih.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Apa yang sudah kulakukan? Mengapa aku diam saja?', expression: 'sad' },
+          { speaker: 'narrator', text: 'Mata Sinta yang penuh luka terus menghantui pikirannya. Ia telah mengkhianati kepercayaannya.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Ibunda... apakah aku akan terus membuat kesalahan yang sama?', expression: 'sad' }
+        ],
+        choices: [
+          { text: '🌙 Menyelidiki kebenaran dan menyelamatkan Sinta.', next: 'redemption_path', affection: { sinta: 15, rifky: 20 }, flag: 'chose_redemption' },
+          { text: '💔 Menyerah pada keraguan.', next: 'bad_ending_path', affection: { sinta: -20, rifky: -20 }, flag: 'gave_up' }
+        ]
+      },
+
+      redemption_path: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'aldric', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Sir Aldric, aku butuh bantuanmu. Kita harus mengungkap kebenaran.', expression: 'neutral' },
+          { speaker: 'aldric', text: 'Saya selalu siap, Yang Mulia. Apa yang harus kita lakukan?', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Selidiki Duke Harland. Aku yakin dia dalang di balik semua ini.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Dengan tekad baru, Rifky mulai mengumpulkan bukti. Ia tidak akan membiarkan Sinta menderita lebih lama.', expression: 'neutral' }
+        ],
+        next: 'truth_revealed'
+      },
+
+      truth_revealed: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'harland', expression: 'angry' },
+          { position: 'right', char: 'darius', expression: 'angry' }
+        ],
+        dialogs: [
+          { speaker: 'darius', text: 'Duke Harland! Kau telah mengkhianati kedua kerajaan demi keuntungan pribadi!', expression: 'angry' },
+          { speaker: 'harland', text: 'Tidak! Ini tidak mungkin! Bagaimana kalian...?!', expression: 'angry' },
+          { speaker: 'magnus', text: 'Bukti-bukti ini tidak terbantahkan. Kau yang menyerang permaisuri Astravia sepuluh tahun lalu!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Kebenaran akhirnya terungkap. Duke Harland telah mendalangi serangan itu untuk memicu perang—dan memperkaya dirinya dari perdagangan senjata.', expression: 'neutral' },
+          { speaker: 'darius', text: 'Tangkap dia! Dan bebaskan Putri Sinta!', expression: 'angry' }
+        ],
+        next: 'reunion'
+      },
+
+      reunion: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-garden',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'sad' },
+          { position: 'right', char: 'sinta', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Di taman mawar putih, Rifky menunggu Sinta dengan hati yang gelisah.', expression: 'neutral' },
+          { speaker: 'sinta', text: '...Rifky.', expression: 'sad' },
+          { speaker: 'rifky', text: 'Sinta... maafkan aku. Aku seharusnya membela dirimu dari awal.', expression: 'sad' },
+          { speaker: 'sinta', text: 'Kau sudah membebaskanku dengan mengungkap kebenaran. Itu sudah cukup.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Tidak. Itu tidak cukup.', expression: 'sad' }
+        ],
+        next: 'confession'
+      },
+
+      confession: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'surprised' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Sinta... selama ini aku menutup hatiku. Aku takut. Takut untuk mempercayai, untuk mencintai lagi.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Tapi kau... kau telah menembus semua dinding yang kubangun.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Rifky...', expression: 'surprised' },
+          { speaker: 'rifky', text: 'Aku mencintaimu, Sinta Valdris. Bukan karena politik, bukan karena perdamaian. Tapi karena kau adalah kau.', expression: 'shy' },
+          { speaker: 'narrator', text: 'Air mata mengalir di pipi Sinta—kali ini, air mata bahagia.', expression: 'neutral' }
+        ],
+        next: 'chapter3_end'
+      },
+
+      chapter3_end: {
+        chapter: 'Babak III: Ujian Cinta',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'sinta', text: 'Aku juga mencintaimu, Rifky Sintara. Sejak pertama kali aku melihatmu di taman ini.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Mereka berpelukan di bawah cahaya bulan, di antara mawar putih yang menjadi saksi bisu.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Cinta mereka yang dimulai dari kebencian, kini berkembang menjadi sesuatu yang lebih kuat dari apapun.', expression: 'neutral' }
+        ],
+        next: 'chapter4_start'
+      },
+
+      // ===== BABAK IV: PERANG DAN PENGORBANAN =====
+      chapter4_start: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-battlefield',
+        timeOfDay: 'day',
+        characters: [],
+        dialogs: [
+          { speaker: 'narrator', text: '❦ Babak IV: Perang dan Pengorbanan ❦', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Namun kebahagiaan mereka tidak bertahan lama. Kerajaan dari utara—yang selama ini mendanai konspirasi Harland—menyatakan perang.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Astravia dan Valdris harus bersatu untuk menghadapi ancaman yang lebih besar...', expression: 'neutral' }
+        ],
+        next: 'war_council'
+      },
+
+      war_council: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'darius', expression: 'neutral' },
+          { position: 'center', char: 'magnus', expression: 'neutral' },
+          { position: 'right', char: 'theron', expression: 'angry' }
+        ],
+        dialogs: [
+          { speaker: 'theron', text: 'Kalian pikir bisa menjatuhkan antek kami dan lolos begitu saja?! Kerajaan Utara akan menghancurkan kalian!', expression: 'angry' },
+          { speaker: 'darius', text: 'Theron, pikirkan ini baik-baik. Perang hanya akan menghancurkan semuanya.', expression: 'neutral' },
+          { speaker: 'theron', text: 'Persetan dengan perdamaian! Pasukan kami sudah bergerak!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Utusan dari Utara pergi dengan ancaman. Perang tidak bisa dihindari lagi.', expression: 'neutral' }
+        ],
+        next: 'battle_preparation'
+      },
+
+      battle_preparation: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'neutral' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Sinta, aku akan memimpin pasukan ke garis depan.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Kalau begitu, aku ikut.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Tidak! Ini terlalu berbahaya!', expression: 'angry' },
+          { speaker: 'sinta', text: 'Aku bukan putri yang hanya bisa duduk menunggu! Kemampuan memanahku bisa berguna!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Mata mereka bertemu—dua jiwa keras kepala yang saling mencintai dan tidak mau kehilangan satu sama lain.', expression: 'neutral' }
+        ],
+        choices: [
+          { text: '⚔️ "Baiklah. Kita berjuang bersama."', next: 'fight_together', affection: { sinta: 15, rifky: 10 }, flag: 'fight_together' },
+          { text: '🛡️ "Tetaplah di sini. Lindungi istana."', next: 'protect_castle', affection: { sinta: -5, rifky: 5 }, flag: 'protect_castle' }
+        ]
+      },
+
+      fight_together: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-battlefield',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: '...Baiklah. Tapi tetap di dekatku.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Terima kasih telah mempercayaiku.', expression: 'happy' },
+          { speaker: 'rifky', text: 'Jangan berterima kasih dulu. Berjanjilah kau akan tetap hidup.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Hanya jika kau juga berjanji hal yang sama.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Mereka berdua maju ke medan perang—bersama, sebagai satu.', expression: 'neutral' }
+        ],
+        next: 'epic_battle'
+      },
+
+      protect_castle: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Sinta, aku perlu kau di sini. Jika garis depan jatuh, istana adalah pertahanan terakhir.', expression: 'neutral' },
+          { speaker: 'sinta', text: '...Baiklah. Tapi kembalilah padaku, Rifky.', expression: 'sad' },
+          { speaker: 'rifky', text: 'Aku berjanji.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Rifky pergi dengan berat hati, meninggalkan Sinta yang menatap kepergiannya dengan cemas.', expression: 'neutral' }
+        ],
+        next: 'epic_battle'
+      },
+
+      epic_battle: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-battlefield',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'center', char: 'rifky', expression: 'angry' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: '⚔️ PERTEMPURAN DIMULAI ⚔️', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Pedang beradu, anak panah berterbangan, dan jeritan perang menggema di seluruh perbatasan.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Untuk Astravia! Untuk Valdris! MAJU!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Rifky memimpin pasukannya dengan gagah berani, menebas setiap musuh yang menghalangi.', expression: 'neutral' }
+        ],
+        next: 'battle_climax'
+      },
+
+      battle_climax: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-battlefield',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'angry' },
+          { position: 'right', char: 'theron', expression: 'angry' }
+        ],
+        dialogs: [
+          { speaker: 'theron', text: 'Pangeran Astravia! Hadapi aku jika kau berani!', expression: 'angry' },
+          { speaker: 'rifky', text: 'Dengan senang hati, barbar!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Duel epik terjadi antara Rifky dan Theron, pemimpin pasukan Utara. Mereka seimbang dalam kekuatan!', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Namun, Theron bermain curang—ia melempar pasir ke mata Rifky!', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Argh—!', expression: 'angry' }
+        ],
+        next: 'sacrifice_moment'
+      },
+
+      sacrifice_moment: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-battlefield',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'surprised' },
+          { position: 'center', char: 'sinta', expression: 'angry' },
+          { position: 'right', char: 'theron', expression: 'surprised' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Saat Theron mengayunkan pedang finalnya—', expression: 'neutral' },
+          { speaker: 'sinta', text: 'RIFKY!!!', expression: 'angry' },
+          { speaker: 'narrator', text: '*TWANG!* Anak panah melesat dengan presisi sempurna, menghantam tangan Theron!', expression: 'neutral' },
+          { speaker: 'theron', text: 'ARGHH!', expression: 'angry' },
+          { speaker: 'narrator', text: 'Sinta—yang ternyata mengikuti Rifky diam-diam—menyelamatkan nyawanya!', expression: 'neutral' }
+        ],
+        next: 'victory'
+      },
+
+      victory: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-battlefield',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Sinta?! Kau— bagaimana—?!', expression: 'surprised' },
+          { speaker: 'sinta', text: 'Aku bilang aku akan melindungimu, kan?', expression: 'happy' },
+          { speaker: 'narrator', text: 'Dengan Theron terluka dan pasukannya berantakan, tentara Utara mundur. Kemenangan ada di tangan aliansi!', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Kau melanggar perintah.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Aku tahu. Apa kau akan menghukumku?', expression: 'happy' },
+          { speaker: 'rifky', text: '...Tidak. Aku akan menikahimu.', expression: 'happy' }
+        ],
+        next: 'chapter4_end'
+      },
+
+      chapter4_end: {
+        chapter: 'Babak IV: Perang dan Pengorbanan',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Malam itu, di tengah medan perang yang sunyi, dua insan berpelukan erat.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Kita berhasil, Rifky. Kita benar-benar berhasil.', expression: 'happy' },
+          { speaker: 'rifky', text: 'Tidak. Kamu yang berhasil. Kamu menyelamatkanku—dalam lebih dari satu cara.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Cinta mereka telah melewati ujian terberatnya. Sekarang, hanya ada satu bab lagi yang tersisa...', expression: 'neutral' }
+        ],
+        next: 'chapter5_start'
+      },
+
+      // ===== BABAK V: HAPPILY EVER AFTER =====
+      chapter5_start: {
+        chapter: 'Babak V: Akhir yang Bahagia',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [],
+        dialogs: [
+          { speaker: 'narrator', text: '❦ Babak V: Akhir yang Bahagia ❦', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Enam bulan telah berlalu sejak kemenangan besar. Kedua kerajaan telah pulih, dan hari yang ditunggu-tunggu akhirnya tiba.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Hari pernikahan Pangeran Rifky Sintara dan Putri Sinta Valdris.', expression: 'neutral' }
+        ],
+        next: 'wedding_prep'
+      },
+
+      wedding_prep: {
+        chapter: 'Babak V: Akhir yang Bahagia',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'maya', expression: 'happy' },
+          { position: 'right', char: 'lyna', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'maya', text: 'Putri Sinta, Anda terlihat sangat cantik hari ini!', expression: 'happy' },
+          { speaker: 'lyna', text: 'Benar! Pangeran Rifky pasti akan terpesona!', expression: 'happy' },
+          { speaker: 'narrator', text: 'Sinta berdiri di depan cermin, mengenakan gaun pernikahan berwarna putih dengan aksen emas—perpaduan lambang kedua kerajaan.', expression: 'neutral' }
+        ],
+        next: 'wedding_ceremony'
+      },
+
+      wedding_ceremony: {
+        chapter: 'Babak V: Akhir yang Bahagia',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Di altar yang dihiasi mawar putih—bunga kesukaan mendiang permaisuri—kedua mempelai berdiri berhadapan.', expression: 'neutral' },
+          { speaker: 'wizard', text: 'Di hadapan para dewa dan manusia, kita menyaksikan persatuan dua jiwa yang ditakdirkan bersama.', expression: 'neutral' },
+          { speaker: 'rifky', text: '*berbisik* Kau sangat cantik.', expression: 'happy' },
+          { speaker: 'sinta', text: '*berbisik* Dan kau tidak sedingin yang kuingat, Pangeran~', expression: 'happy' },
+          { speaker: 'narrator', text: 'Mereka bertukar senyum—senyum yang hanya mereka berdua yang mengerti maknanya.', expression: 'neutral' }
+        ],
+        next: 'vows'
+      },
+
+      vows: {
+        chapter: 'Babak V: Akhir yang Bahagia',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'neutral' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'rifky', text: 'Sinta Valdris. Aku pernah bersumpah tidak akan pernah mencintai. Aku salah.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Kau adalah cahaya yang menerangi kegelapan dalam hatiku. Aku berjanji akan mencintaimu, melindungimu, dan menghormatimu—sampai napas terakhirku.', expression: 'happy' },
+          { speaker: 'sinta', text: 'Rifky Sintara. Aku datang ke sini dengan misi politik. Tapi aku menemukan sesuatu yang jauh lebih berharga.', expression: 'happy' },
+          { speaker: 'sinta', text: 'Kau adalah rumahku. Aku berjanji akan selalu berada di sisimu—dalam suka maupun duka, dalam damai maupun perang.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Air mata mengalir di mata para hadirin. Bahkan Raja Darius dan Raja Magnus tampak tersentuh.', expression: 'neutral' }
+        ],
+        next: 'the_kiss'
+      },
+
+      the_kiss: {
+        chapter: 'Babak V: Akhir yang Bahagia',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'wizard', text: 'Dengan ini, kalian resmi menjadi suami-istri. Kalian boleh mencium pasangan kalian.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Rifky mengangkat kerudung Sinta dengan lembut. Mata mereka bertemu—penuh cinta, penuh janji.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Dan ketika bibir mereka bertemu, seluruh aula meledak dalam tepuk tangan dan sorak-sorai.', expression: 'neutral' },
+          { speaker: 'narrator', text: '💕 Cinta telah memenangkan pertempuran terberatnya. 💕', expression: 'neutral' }
+        ],
+        next: 'ending_decision'
+      },
+
+      ending_decision: {
+        chapter: 'Babak V: Akhir yang Bahagia',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: 'Malam pertama sebagai suami-istri. Mereka berdiri di balkon istana, memandang bintang-bintang.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Rifky... apa yang kau inginkan untuk masa depan kita?', expression: 'happy' },
+          { speaker: 'rifky', text: 'Selama ada kau di sisiku, aku tidak perlu hal lain.', expression: 'happy' },
+          { speaker: 'sinta', text: 'Tapi jika kau boleh memilih...?', expression: 'neutral' }
+        ],
+        choices: [
+          { text: '👑 "Memimpin kerajaan bersama sebagai raja dan ratu yang bijaksana."', next: 'ending_royal', affection: { sinta: 10, rifky: 10 }, flag: 'chose_royal' },
+          { text: '🌹 "Hidup sederhana, jauh dari politik dan intrik istana."', next: 'ending_peaceful', affection: { sinta: 15, rifky: 5 }, flag: 'chose_peaceful' },
+          { text: '⚔️ "Melanjutkan petualangan, menjelajahi dunia bersama."', next: 'ending_adventure', affection: { sinta: 10, rifky: 15 }, flag: 'chose_adventure' }
+        ]
+      },
+
+      // ===== ENDING 1: ROYAL ENDING =====
+      ending_royal: {
+        chapter: 'Epilog',
+        background: 'bg-throne-room',
+        timeOfDay: 'day',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: '👑 ENDING 1: Mahkota Cinta 👑', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Lima tahun kemudian...', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Raja Rifky dan Ratu Sinta memimpin kerajaan bersatu Astravia-Valdris dengan bijaksana dan adil.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Taman mawar putih di istana kini dipenuhi tawa anak-anak mereka—pewaris yang akan melanjutkan warisan cinta orang tua mereka.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Sinta... terima kasih telah mengajariku apa itu cinta.', expression: 'happy' },
+          { speaker: 'sinta', text: 'Dan terima kasih telah membuka hatimu untukku, Raja hatiku.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Dan mereka hidup bahagia selamanya...', expression: 'neutral' },
+          { speaker: 'narrator', text: '~ TAMAT ~', expression: 'neutral' }
+        ],
+        ending: { type: 'royal', title: 'Mahkota Cinta', icon: '👑', description: 'Rifky dan Sinta menjadi raja dan ratu yang bijaksana, membawa kedamaian abadi bagi kedua kerajaan.' }
+      },
+
+      // ===== ENDING 2: PEACEFUL ENDING =====
+      ending_peaceful: {
+        chapter: 'Epilog',
+        background: 'bg-garden',
+        timeOfDay: 'evening',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: '🌹 ENDING 2: Taman Keabadian 🌹', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Lima tahun kemudian...', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Rifky dan Sinta memilih untuk meninggalkan takhta kepada adik Rifky, Pangeran Kiano. Mereka tinggal di sebuah vila kecil di pedesaan.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Dikelilingi taman mawar putih yang mereka rawat bersama, hidup mereka sederhana tapi penuh cinta.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Tidak ada mahkota, tidak ada politik. Hanya kita berdua.', expression: 'happy' },
+          { speaker: 'rifky', text: 'Dan itu sudah lebih dari cukup untukku.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Dan mereka hidup bahagia selamanya...', expression: 'neutral' },
+          { speaker: 'narrator', text: '~ TAMAT ~', expression: 'neutral' }
+        ],
+        ending: { type: 'peaceful', title: 'Taman Keabadian', icon: '🌹', description: 'Rifky dan Sinta memilih hidup sederhana, menghargai setiap momen kebersamaan mereka.' }
+      },
+
+      // ===== ENDING 3: ADVENTURE ENDING =====
+      ending_adventure: {
+        chapter: 'Epilog',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'left', char: 'rifky', expression: 'happy' },
+          { position: 'right', char: 'sinta', expression: 'happy' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: '⚔️ ENDING 3: Petualang Abadi ⚔️', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Lima tahun kemudian...', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Rifky dan Sinta menjadi petualang legendaris, menjelajahi setiap sudut dunia bersama.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Dari gurun pasir hingga pegunungan es, mereka menorehkan nama mereka dalam sejarah sebagai pasangan penjelajah terhebat.', expression: 'neutral' },
+          { speaker: 'sinta', text: 'Petualangan berikutnya kemana, suamiku?', expression: 'happy' },
+          { speaker: 'rifky', text: 'Kemanapun angin membawa kita, istriku.', expression: 'happy' },
+          { speaker: 'narrator', text: 'Dan mereka hidup bahagia selamanya—dalam petualangan tanpa akhir.', expression: 'neutral' },
+          { speaker: 'narrator', text: '~ TAMAT ~', expression: 'neutral' }
+        ],
+        ending: { type: 'adventure', title: 'Petualang Abadi', icon: '⚔️', description: 'Rifky dan Sinta menjadi petualang legendaris, menulis kisah cinta mereka di seluruh penjuru dunia.' }
+      },
+
+      // ===== BAD ENDING =====
+      bad_ending_path: {
+        chapter: 'Epilog',
+        background: 'bg-moonlight',
+        timeOfDay: 'night',
+        characters: [
+          { position: 'center', char: 'rifky', expression: 'sad' }
+        ],
+        dialogs: [
+          { speaker: 'narrator', text: '💔 ENDING: Musim Dingin Abadi 💔', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Rifky memilih untuk tetap dalam kegelapannya. Ia tidak pernah mencoba menyelamatkan Sinta.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Sinta dibebaskan oleh keluarganya, namun hatinya hancur. Ia tidak pernah menikah.', expression: 'neutral' },
+          { speaker: 'narrator', text: 'Rifky menjadi raja yang dingin dan kesepian, dihantui oleh bayangan wanita yang pernah ia cintai.', expression: 'neutral' },
+          { speaker: 'rifky', text: 'Sinta... maafkan aku...', expression: 'sad' },
+          { speaker: 'narrator', text: 'Namun sudah terlambat. Cinta yang bisa tumbuh, membeku sebelum sempat mekar.', expression: 'neutral' },
+          { speaker: 'narrator', text: '~ TAMAT ~', expression: 'neutral' }
+        ],
+        ending: { type: 'bad', title: 'Musim Dingin Abadi', icon: '💔', description: 'Rifky tidak pernah membuka hatinya, dan kehilangan cinta sejatinya selamanya.' }
+      }
+    };
+
+    // =====================================================
+    // GAME ENGINE
+    // =====================================================
+    
+    let currentDialogIndex = 0;
+    let isTyping = false;
+    let typewriterInterval = null;
+    let autoModeInterval = null;
+
+    // Initialize SDK
+    async function initSDK() {
+      try {
+        // Initialize music
+        const audioEl = document.getElementById('game-music');
+        if (audioEl) {
+          // Using local medieval.mp3 file
+          audioEl.src = './medieval.mp3';
+          audioEl.volume = 0.3;
+          audioEl.play().catch(e => console.log('Autoplay prevented:', e));
+        }
+        if (window.elementSdk) {
+          await window.elementSdk.init({
+            defaultConfig,
+            onConfigChange: async (newConfig) => {
+              config = { ...defaultConfig, ...newConfig };
+              updateUI();
+            },
+            mapToCapabilities: (cfg) => ({
+              recolorables: [
+                {
+                  get: () => cfg.background_color || defaultConfig.background_color,
+                  set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+                },
+                {
+                  get: () => cfg.surface_color || defaultConfig.surface_color,
+                  set: (v) => { cfg.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+                },
+                {
+                  get: () => cfg.text_color || defaultConfig.text_color,
+                  set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+                },
+                {
+                  get: () => cfg.accent_color || defaultConfig.accent_color,
+                  set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+                },
+                {
+                  get: () => cfg.secondary_accent || defaultConfig.secondary_accent,
+                  set: (v) => { cfg.secondary_accent = v; window.elementSdk.setConfig({ secondary_accent: v }); }
+                }
+              ],
+              borderables: [],
+              fontEditable: undefined,
+              fontSizeable: undefined
+            }),
+            mapToEditPanelValues: (cfg) => new Map([
+              ['game_title', cfg.game_title || defaultConfig.game_title],
+              ['subtitle', cfg.subtitle || defaultConfig.subtitle]
+            ])
+          });
+          config = { ...defaultConfig, ...window.elementSdk.config };
+        }
+        
+        if (window.dataSdk) {
+          const result = await window.dataSdk.init({
+            onDataChanged: (data) => {
+              gameState.saves = data;
+            }
+          });
+          if (!result.isOk) {
+            console.error('Failed to initialize data SDK');
+          }
+        }
+      } catch (e) {
+        console.error('SDK init error:', e);
+      }
+    }
+
+    function updateUI() {
+      const title = config.game_title || defaultConfig.game_title;
+      const subtitle = config.subtitle || defaultConfig.subtitle;
+      
+      const mainTitle = document.getElementById('main-title');
+      const mainSubtitle = document.getElementById('main-subtitle');
+      
+      if (mainTitle) mainTitle.textContent = title;
+      if (mainSubtitle) mainSubtitle.textContent = subtitle;
+      
+      document.documentElement.style.setProperty('--primary-bg', config.background_color || defaultConfig.background_color);
+      document.documentElement.style.setProperty('--secondary-surface', config.surface_color || defaultConfig.surface_color);
+      document.documentElement.style.setProperty('--text-color', config.text_color || defaultConfig.text_color);
+      document.documentElement.style.setProperty('--accent-gold', config.accent_color || defaultConfig.accent_color);
+      document.documentElement.style.setProperty('--accent-crimson', config.secondary_accent || defaultConfig.secondary_accent);
+    }
+
+    // Screen management
+    function showScreen(screenId) {
+      const screens = ['loading-screen', 'title-screen', 'game-screen', 'ending-screen'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (id === screenId) {
+            el.classList.remove('hidden');
+            el.classList.add('fade-in');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    // Start new game
+    function startNewGame() {
+      gameState = {
+        currentScene: 'prologue_1',
+        affectionRifky: 50,
+        affectionSinta: 50,
+        storyFlags: {},
+        choicesMade: [],
+        isAutoMode: false,
+        textSpeed: 30,
+        saves: gameState.saves
+      };
+      currentDialogIndex = 0;
+      showScreen('game-screen');
+      loadScene(gameState.currentScene);
+    }
+
+    // Load scene
+    function loadScene(sceneId) {
+      const scene = scenes[sceneId];
+      if (!scene) {
+        console.error('Scene not found:', sceneId);
+        return;
+      }
+
+      gameState.currentScene = sceneId;
+      currentDialogIndex = 0;
+
+      // Update chapter indicator
+      const chapterEl = document.getElementById('chapter-indicator');
+      if (chapterEl) {
+        chapterEl.textContent = scene.chapter;
+      }
+
+      // Update background
+      const bgEl = document.getElementById('scene-bg');
+      if (bgEl) {
+        bgEl.className = 'absolute inset-0 transition-all duration-1000 ' + scene.background;
+      }
+
+      // Update time overlay
+      const overlayEl = document.getElementById('time-overlay');
+      if (overlayEl) {
+        if (scene.timeOfDay === 'night') {
+          overlayEl.classList.remove('opacity-0');
+          overlayEl.classList.add('opacity-100');
+        } else {
+          overlayEl.classList.remove('opacity-100');
+          overlayEl.classList.add('opacity-0');
+        }
+      }
+
+      // Update characters
+      updateCharacters(scene.characters);
+
+      // Add particles for romantic scenes
+      if (scene.timeOfDay === 'night' || scene.background === 'bg-moonlight') {
+        createParticles();
+      } else {
+        clearParticles();
+      }
+
+      // Show first dialog
+      showDialog();
+
+      // Check for ending
+      if (scene.ending) {
+        setTimeout(() => showEnding(scene.ending), 1000);
+      }
+    }
+
+    // Update characters on screen
+    function updateCharacters(chars) {
+      const positions = ['left', 'center', 'right'];
+      positions.forEach(pos => {
+        const container = document.getElementById(`character-${pos}`);
+        if (!container) return;
+
+        const charData = chars.find(c => c.position === pos);
+        if (charData) {
+          const char = characters[charData.char];
+          const spriteEl = document.getElementById(`char-${pos}-sprite`);
+          const nameEl = document.getElementById(`char-${pos}-name`);
+          
+          if (spriteEl) spriteEl.textContent = char.sprite;
+          if (nameEl) {
+            nameEl.textContent = char.name;
+            nameEl.style.background = `rgba(${hexToRgb(char.color)}, 0.2)`;
+            nameEl.style.color = char.color;
+          }
+          
+          container.classList.remove('opacity-0');
+          container.classList.add('opacity-100');
+          
+          // Apply expression
+          const spriteContainer = container.querySelector('.character-sprite');
+          if (spriteContainer) {
+            spriteContainer.classList.remove('happy', 'sad', 'angry', 'shy', 'neutral');
+            if (charData.expression) {
+              spriteContainer.classList.add(charData.expression);
+            }
+          }
+        } else {
+          container.classList.remove('opacity-100');
+          container.classList.add('opacity-0');
+        }
+      });
+    }
+
+    // Show current dialog
+    function showDialog() {
+      const scene = scenes[gameState.currentScene];
+      if (!scene) return;
+
+      const dialogContainer = document.getElementById('dialog-container');
+      const choicesContainer = document.getElementById('choices-container');
+      const clickIndicator = document.getElementById('click-indicator');
+      
+      if (currentDialogIndex >= scene.dialogs.length) {
+        // Show choices or go to next scene
+        if (scene.choices) {
+          showChoices(scene.choices);
+        } else if (scene.next) {
+          loadScene(scene.next);
+        }
+        return;
+      }
+
+      // Hide choices
+      if (choicesContainer) choicesContainer.classList.add('hidden');
+      if (clickIndicator) clickIndicator.classList.remove('hidden');
+
+      const dialog = scene.dialogs[currentDialogIndex];
+      const char = characters[dialog.speaker];
+
+      // Update speaker
+      const speakerEl = document.getElementById('speaker-name');
+      if (speakerEl && char) {
+        speakerEl.innerHTML = `<span class="text-xl">${char.sprite}</span><span>${char.name}</span>`;
+        speakerEl.style.color = char.color;
+      }
+
+      // Update character expression
+      if (scene.characters) {
+        const charInScene = scene.characters.find(c => c.char === dialog.speaker);
+        if (charInScene && dialog.expression) {
+          const position = charInScene.position;
+          const container = document.getElementById(`character-${position}`);
+          if (container) {
+            const spriteContainer = container.querySelector('.character-sprite');
+            if (spriteContainer) {
+              spriteContainer.classList.remove('happy', 'sad', 'angry', 'shy', 'neutral');
+              spriteContainer.classList.add(dialog.expression);
+            }
+          }
+        }
+      }
+
+      // Typewriter effect
+      const textEl = document.getElementById('dialog-text');
+      if (textEl) {
+        typewriterEffect(textEl, dialog.text);
+      }
+    }
+
+    // Typewriter effect
+    function typewriterEffect(element, text) {
+      if (typewriterInterval) {
+        clearInterval(typewriterInterval);
+      }
+      
+      isTyping = true;
+      element.textContent = '';
+      let index = 0;
+      
+      typewriterInterval = setInterval(() => {
+        if (index < text.length) {
+          element.textContent += text[index];
+          index++;
+        } else {
+          clearInterval(typewriterInterval);
+          isTyping = false;
+        }
+      }, gameState.textSpeed);
+    }
+
+    // Skip typewriter
+    function skipTypewriter() {
+      if (isTyping) {
+        clearInterval(typewriterInterval);
+        isTyping = false;
+        const scene = scenes[gameState.currentScene];
+        if (scene && scene.dialogs[currentDialogIndex]) {
+          const textEl = document.getElementById('dialog-text');
+          if (textEl) {
+            textEl.textContent = scene.dialogs[currentDialogIndex].text;
+          }
+        }
+      }
+    }
+
+    // Show choices
+    function showChoices(choices) {
+      const container = document.getElementById('choices-container');
+      const clickIndicator = document.getElementById('click-indicator');
+      
+      if (!container) return;
+      
+      if (clickIndicator) clickIndicator.classList.add('hidden');
+      
+      container.innerHTML = '';
+      container.classList.remove('hidden');
+
+      choices.forEach((choice, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn w-full py-3 px-6 rounded-lg text-left fade-in';
+        btn.style.animationDelay = `${index * 0.1}s`;
+        btn.textContent = choice.text;
+        btn.addEventListener('click', () => selectChoice(choice));
+        container.appendChild(btn);
+      });
+    }
+
+    // Select choice
+    function selectChoice(choice) {
+      // Apply affection changes
+      if (choice.affection) {
+        if (choice.affection.rifky) {
+          gameState.affectionRifky = Math.max(0, Math.min(100, gameState.affectionRifky + choice.affection.rifky));
+        }
+        if (choice.affection.sinta) {
+          gameState.affectionSinta = Math.max(0, Math.min(100, gameState.affectionSinta + choice.affection.sinta));
+        }
+        updateAffectionBars();
+      }
+
+      // Set story flag
+      if (choice.flag) {
+        gameState.storyFlags[choice.flag] = true;
+      }
+
+      // Record choice
+      gameState.choicesMade.push({
+        scene: gameState.currentScene,
+        choice: choice.text,
+        timestamp: new Date().toISOString()
+      });
+
+      // Go to next scene
+      if (choice.next) {
+        loadScene(choice.next);
+      }
+    }
+
+    // Update affection bars
+    function updateAffectionBars() {
+      const rifkyBar = document.getElementById('affection-rifky-bar');
+      const sintaBar = document.getElementById('affection-sinta-bar');
+      
+      if (rifkyBar) rifkyBar.style.width = `${gameState.affectionRifky}%`;
+      if (sintaBar) sintaBar.style.width = `${gameState.affectionSinta}%`;
+    }
+
+    // Show ending
+    function showEnding(ending) {
+      showScreen('ending-screen');
+      
+      const iconEl = document.getElementById('ending-icon');
+      const titleEl = document.getElementById('ending-title');
+      const subtitleEl = document.getElementById('ending-subtitle');
+      const descEl = document.getElementById('ending-description');
+      
+      if (iconEl) iconEl.textContent = ending.icon;
+      if (titleEl) titleEl.textContent = ending.title;
+      if (subtitleEl) subtitleEl.textContent = `Ending: ${ending.title}`;
+      if (descEl) descEl.textContent = ending.description;
+    }
+
+    // Particle effects
+    function createParticles() {
+      const container = document.getElementById('particles');
+      if (!container) return;
+      
+      clearParticles();
+      
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        particle.style.animationDelay = `${Math.random() * 3}s`;
+        particle.style.opacity = `${0.3 + Math.random() * 0.4}`;
+        container.appendChild(particle);
+      }
+    }
+
+    function clearParticles() {
+      const container = document.getElementById('particles');
+      if (container) container.innerHTML = '';
+    }
+
+    // Save/Load functions
+    async function saveGame(slot) {
+      if (!window.dataSdk) return;
+
+      const saveData = {
+        save_slot: slot,
+        current_scene: gameState.currentScene,
+        affection_rifky: gameState.affectionRifky,
+        affection_sinta: gameState.affectionSinta,
+        story_flags: JSON.stringify(gameState.storyFlags),
+        choices_made: JSON.stringify(gameState.choicesMade),
+        timestamp: new Date().toISOString()
+      };
+
+      // Check if save exists for this slot
+      const existingSave = gameState.saves.find(s => s.save_slot === slot);
+      
+      if (existingSave) {
+        const result = await window.dataSdk.update({ ...existingSave, ...saveData });
+        if (!result.isOk) {
+          showToast('Gagal menyimpan permainan!');
+        } else {
+          showToast('Permainan berhasil disimpan!');
+        }
+      } else {
+        if (gameState.saves.length >= 999) {
+          showToast('Batas penyimpanan tercapai!');
+          return;
+        }
+        const result = await window.dataSdk.create(saveData);
+        if (!result.isOk) {
+          showToast('Gagal menyimpan permainan!');
+        } else {
+          showToast('Permainan berhasil disimpan!');
+        }
+      }
+      
+      closeSaveLoad();
+    }
+
+    function loadGame(saveData) {
+      gameState.currentScene = saveData.current_scene;
+      gameState.affectionRifky = saveData.affection_rifky;
+      gameState.affectionSinta = saveData.affection_sinta;
+      gameState.storyFlags = JSON.parse(saveData.story_flags || '{}');
+      gameState.choicesMade = JSON.parse(saveData.choices_made || '[]');
+      
+      currentDialogIndex = 0;
+      showScreen('game-screen');
+      loadScene(gameState.currentScene);
+      updateAffectionBars();
+      closeSaveLoad();
+      closeMenu();
+      showToast('Permainan dimuat!');
+    }
+
+    // Menu functions
+    function openMenu() {
+      const overlay = document.getElementById('menu-overlay');
+      if (overlay) overlay.classList.remove('hidden');
+    }
+
+    function closeMenu() {
+      const overlay = document.getElementById('menu-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function openSaveLoad(mode) {
+      const overlay = document.getElementById('saveload-overlay');
+      const title = document.getElementById('saveload-title');
+      const slotsContainer = document.getElementById('save-slots');
+      
+      if (!overlay || !slotsContainer) return;
+      
+      overlay.classList.remove('hidden');
+      if (title) title.textContent = mode === 'save' ? '💾 Simpan Game' : '📂 Muat Game';
+      
+      slotsContainer.innerHTML = '';
+      
+      for (let i = 1; i <= 5; i++) {
+        const save = gameState.saves.find(s => s.save_slot === i);
+        const slot = document.createElement('div');
+        slot.className = 'save-slot p-4 rounded-lg cursor-pointer';
+        
+        if (save) {
+          const scene = scenes[save.current_scene];
+          const date = new Date(save.timestamp);
+          slot.innerHTML = `
+            <div class="flex justify-between items-center">
+              <span class="title-font" style="color: var(--accent-gold);">Slot ${i}</span>
+              <span class="text-sm opacity-60">${date.toLocaleDateString('id-ID')}</span>
+            </div>
+            <p class="text-sm mt-1 opacity-80">${scene ? scene.chapter : 'Unknown'}</p>
+            <div class="flex gap-2 mt-2">
+              <span class="text-xs">❤️ Rifky: ${save.affection_rifky}%</span>
+              <span class="text-xs">💕 Sinta: ${save.affection_sinta}%</span>
+            </div>
+          `;
+          slot.addEventListener('click', () => {
+            if (mode === 'save') {
+              saveGame(i);
+            } else {
+              loadGame(save);
+            }
+          });
+        } else {
+          slot.innerHTML = `
+            <div class="flex justify-between items-center">
+              <span class="title-font" style="color: var(--accent-gold);">Slot ${i}</span>
+              <span class="text-sm opacity-60">Kosong</span>
+            </div>
+            <p class="text-sm mt-1 opacity-40">Belum ada data</p>
+          `;
+          if (mode === 'save') {
+            slot.addEventListener('click', () => saveGame(i));
+          }
+        }
+        
+        slotsContainer.appendChild(slot);
+      }
+    }
+
+    function closeSaveLoad() {
+      const overlay = document.getElementById('saveload-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    // Toast notification
+    function showToast(message) {
+      const existing = document.querySelector('.toast-notification');
+      if (existing) existing.remove();
+      
+      const toast = document.createElement('div');
+      toast.className = 'toast-notification fixed bottom-20 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg z-50 fade-in';
+      toast.style.background = 'var(--secondary-surface)';
+      toast.style.border = '2px solid var(--accent-gold)';
+      toast.style.color = 'var(--text-color)';
+      toast.textContent = message;
+      
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+
+    // Music control
+    function toggleMusic() {
+      const audioEl = document.getElementById('game-music');
+      const btn = document.getElementById('btn-music');
+      
+      if (!audioEl) return;
+      
+      if (gameState.isMusicPlaying) {
+        audioEl.pause();
+        gameState.isMusicPlaying = false;
+        if (btn) btn.textContent = '🔇';
+        showToast('Musik dimatikan');
+      } else {
+        audioEl.play().catch(e => console.log('Play error:', e));
+        gameState.isMusicPlaying = true;
+        if (btn) btn.textContent = '🎵';
+        showToast('Musik diputar');
+      }
+    }
+
+    // Utility functions
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result 
+        ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}`
+        : '201, 162, 39';
+    }
+
+    // Event listeners
+    function setupEventListeners() {
+      // Title screen buttons
+      document.getElementById('btn-new-game')?.addEventListener('click', startNewGame);
+      
+      document.getElementById('btn-continue')?.addEventListener('click', () => {
+        const latestSave = gameState.saves.sort((a, b) => 
+          new Date(b.timestamp) - new Date(a.timestamp)
+        )[0];
+        
+        if (latestSave) {
+          loadGame(latestSave);
+        } else {
+          showToast('Tidak ada data tersimpan!');
+        }
+      });
+      
+      document.getElementById('btn-load')?.addEventListener('click', () => {
+        openSaveLoad('load');
+      });
+
+      // Game screen controls
+      document.getElementById('btn-music')?.addEventListener('click', toggleMusic);
+      document.getElementById('btn-menu')?.addEventListener('click', openMenu);
+      document.getElementById('btn-save-quick')?.addEventListener('click', () => saveGame(1));
+      
+      document.getElementById('btn-auto')?.addEventListener('click', () => {
+        gameState.isAutoMode = !gameState.isAutoMode;
+        const btn = document.getElementById('btn-auto');
+        if (btn) {
+          btn.style.color = gameState.isAutoMode ? 'var(--accent-gold)' : 'var(--text-color)';
+        }
+        if (gameState.isAutoMode) {
+          showToast('Mode otomatis aktif');
+        } else {
+          showToast('Mode otomatis nonaktif');
+        }
+      });
+      
+      document.getElementById('btn-skip')?.addEventListener('click', skipTypewriter);
+
+      // Menu buttons
+      document.getElementById('menu-resume')?.addEventListener('click', closeMenu);
+      document.getElementById('menu-save')?.addEventListener('click', () => {
+        closeMenu();
+        openSaveLoad('save');
+      });
+      document.getElementById('menu-load')?.addEventListener('click', () => {
+        closeMenu();
+        openSaveLoad('load');
+      });
+      document.getElementById('menu-title')?.addEventListener('click', () => {
+        closeMenu();
+        showScreen('title-screen');
+      });
+
+      // Save/Load close button
+      document.getElementById('saveload-close')?.addEventListener('click', closeSaveLoad);
+
+      // Ending buttons
+      document.getElementById('ending-restart')?.addEventListener('click', startNewGame);
+      document.getElementById('ending-title-btn')?.addEventListener('click', () => {
+        showScreen('title-screen');
+      });
+
+      // Dialog click handler
+      document.getElementById('dialog-container')?.addEventListener('click', () => {
+        if (isTyping) {
+          skipTypewriter();
+        } else {
+          currentDialogIndex++;
+          showDialog();
+        }
+      });
+
+      // Auto mode interval
+      setInterval(() => {
+        if (gameState.isAutoMode && !isTyping) {
+          const scene = scenes[gameState.currentScene];
+          if (scene && currentDialogIndex < scene.dialogs.length) {
+            currentDialogIndex++;
+            showDialog();
+          }
+        }
+      }, 3000);
+    }
+
+    // Initialize game
+    async function init() {
+      await initSDK();
+      updateUI();
+      setupEventListeners();
+      
+      // Hide loading screen, show title
+      setTimeout(() => {
+        showScreen('title-screen');
+      }, 1500);
+    }
+
+    // Start
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d0ea22e355e9b07',t:'MTc3MTU5NzEwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
